@@ -1,3 +1,4 @@
+ 
 services:
   plane-redis:
     image: valkey/valkey:7.2.11-alpine
@@ -7,8 +8,7 @@ services:
     volumes:
       - redisdata:/data
     ports:
-      - "6379:6379"
-
+      - "6380:6379"
   plane-mq:
     image: rabbitmq:3.13.6-management-alpine
     restart: unless-stopped
@@ -22,7 +22,6 @@ services:
       RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER}
       RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
       RABBITMQ_DEFAULT_VHOST: ${RABBITMQ_VHOST}
-
   plane-minio:
     image: minio/minio
     restart: unless-stopped
@@ -47,7 +46,6 @@ services:
     ports:
       - "9000:9000"
       - "9090:9090"
-
   plane-db:
     image: postgres:15.7-alpine
     restart: unless-stopped
@@ -61,65 +59,60 @@ services:
     environment:
       PGDATA: /var/lib/postgresql/data
     ports:
-      - "5432:5432"
-
-  # web:
-  #   build:
-  #     context: .
-  #     dockerfile: ./web/Dockerfile.dev
-  #   restart: unless-stopped
-  #   networks:
-  #     - dev_env
-  #   volumes:
-  #     - ./web:/app/web
-  #   env_file:
-  #     - ./web/.env
-  #   depends_on:
-  #     - api
-  #     - worker
-
-  # space:
-  #   build:
-  #     context: .
-  #     dockerfile: ./space/Dockerfile.dev
-  #   restart: unless-stopped
-  #   networks:
-  #     - dev_env
-  #   volumes:
-  #     - ./space:/app/space
-  #   depends_on:
-  #     - api
-  #     - worker
-  #     - web
-
-  # admin:
-  #   build:
-  #     context: .
-  #     dockerfile: ./admin/Dockerfile.dev
-  #   restart: unless-stopped
-  #   networks:
-  #     - dev_env
-  #   volumes:
-  #     - ./admin:/app/admin
-  #   depends_on:
-  #     - api
-  #     - worker
-  #     - web
-
-  # live:
-  #   build:
-  #     context: .
-  #     dockerfile: ./live/Dockerfile.dev
-  #   restart: unless-stopped
-  #   networks:
-  #     - dev_env
-  #   volumes:
-  #     - ./live:/app/live
-  #   depends_on:
-  #     - api
-  #     - worker
-  #     - web
-
+      - "5431:5431"
+  web:
+    build:
+      context: .
+      dockerfile: ./apps/web/Dockerfile.dev
+    restart: unless-stopped
+    networks:
+      - dev_env
+    volumes:
+      - ./apps/web:/app/web
+    env_file:
+      - ./apps/web/.env
+    depends_on:
+      - api
+      - worker
+  space:
+    build:
+      context: .
+      dockerfile: ./apps/space/Dockerfile.dev
+    restart: unless-stopped
+    networks:
+      - dev_env
+    volumes:
+      - ./apps/space:/app/space
+    depends_on:
+      - api
+      - worker
+      - web
+  admin:
+    build:
+      context: .
+      dockerfile: ./apps/admin/Dockerfile.dev
+    restart: unless-stopped
+    networks:
+      - dev_env
+    volumes:
+      - ./apps/admin:/app/admin
+    depends_on:
+      - api
+      - worker
+      - web
+  live:
+    build:
+      context: .
+      dockerfile: ./apps/live/Dockerfile.dev
+    restart: unless-stopped
+    networks:
+      - dev_env
+    volumes:
+      - ./app/live:/app/live
+    depends_on:
+      - api
+      - worker
+      - web
   api:
     build:
       context: ./apps/api
@@ -140,7 +133,6 @@ services:
       - plane-mq
     ports:
       - "8000:8000"
-
   worker:
     build:
       context: ./apps/api
@@ -159,7 +151,6 @@ services:
       - api
       - plane-db
       - plane-redis
-
   beat-worker:
     build:
       context: ./apps/api
@@ -178,7 +169,6 @@ services:
       - api
       - plane-db
       - plane-redis
-
   migrator:
     build:
       context: ./apps/api
@@ -196,7 +186,6 @@ services:
     depends_on:
       - plane-db
       - plane-redis
-
   # proxy:
   #   build:
   #     context: ./apps/proxy
@@ -217,13 +206,13 @@ services:
   #     - web
   #     - space
   #     - admin
-
 volumes:
   redisdata:
   uploads:
   pgdata:
   rabbitmq_data:
-
 networks:
   dev_env:
     driver: bridge
+ 
+ 
